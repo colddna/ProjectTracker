@@ -1,0 +1,225 @@
+.list {
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--surface);
+}
+
+.row[draggable="true"] {
+  cursor: grab;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot[data-status="not-started"] {
+  background: var(--status-not-started-fg);
+}
+
+.dot[data-status="in-progress"] {
+  background: var(--status-in-progress-fg);
+}
+
+.dot[data-status="on-hold"] {
+  background: var(--status-on-hold-fg);
+}
+
+.dot[data-status="completed"] {
+  background: var(--status-completed-fg);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.openLink {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.openLink:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+}
+
+.openLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.priority {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.assignee {
+  flex-shrink: 0;
+  width: 110px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ---------- Inline edit ---------- */
+
+.editForm {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.editInput {
+  flex: 1;
+  min-width: 160px;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.editInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.editInput[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.saveButton,
+.secondaryButton {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.saveButton {
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.saveButton:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.secondaryButton {
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  color: var(--foreground);
+  border-color: var(--muted);
+}
+
+.deleteButton {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #b91c1c;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.deleteButton:hover:not(:disabled) {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.deleteButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .deleteButton {
+    color: #fca5a5;
+  }
+}
+
+.saveButton:focus-visible,
+.secondaryButton:focus-visible,
+.deleteButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.saveButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rowError,
+.editError {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  color: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rowError,
+  .editError {
+    color: #fca5a5;
+  }
+}
+
+/* Visible to screen readers only, so the status isn't conveyed by color alone. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .assignee {
+    width: auto;
+    text-align: left;
+  }
+}
