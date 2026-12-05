@@ -1,67 +1,45 @@
-// Skeleton shown while a task detail page loads. It mirrors the real page:
-// back link, title, then Status (pill), Priority, and Assignee.
-// Server component: no "use client", no state, no JavaScript in the browser.
+import styles from "../tasks.module.css";
+
+// Skeleton for the task detail page. It renders the SAME elements and classes
+// as app/tasks/[id]/page.tsx (back-link <p>, <h1 className={styles.heading}>,
+// a <dl> of Status / Priority / Assignee), so every line takes exactly the
+// space the real content will. Only the bars inside are placeholders, which
+// keeps the swap to real content from jumping.
+// Server component: no "use client", no JavaScript in the browser.
 
 const fields = [
-  { labelWidth: 52, valueWidth: 96, isPill: true }, // Status
-  { labelWidth: 60, valueWidth: 110, isPill: false }, // Priority
-  { labelWidth: 68, valueWidth: 140, isPill: false }, // Assignee
+  { labelWidth: "3.5em", value: { width: "6em", pill: true } }, // Status
+  { labelWidth: "4em", value: { width: "7.5em", pill: false } }, // Priority
+  { labelWidth: "4.5em", value: { width: "9em", pill: false } }, // Assignee
 ];
 
 export default function Loading() {
   return (
-    <main className="task-skeleton">
+    <main className={styles.page}>
       <style>{`
-        .task-skeleton {
-          padding: 64px 0 80px;
+        /* Low-opacity tint of the text color: reads as "content goes here"
+           in both light and dark mode, never as a broken gray box. */
+        .skeleton-bar {
+          display: inline-block;
+          height: 0.75em;
+          vertical-align: middle;
+          border-radius: 4px;
+          background: color-mix(in srgb, currentColor 10%, transparent);
+          animation: skeleton-pulse 1.8s ease-in-out infinite;
         }
 
-        .task-skeleton-bar {
-          border-radius: 6px;
-          background: linear-gradient(
-            90deg,
-            var(--surface) 0%,
-            var(--border) 50%,
-            var(--surface) 100%
-          );
-          background-size: 200% 100%;
-          animation: task-skeleton-shimmer 1.6s ease-in-out infinite;
-        }
-
-        .task-skeleton-back {
-          width: 92px;
-          height: 14px;
-          margin-bottom: 20px;
-        }
-
-        .task-skeleton-title {
-          width: min(440px, 85%);
-          height: 38px;
-          margin-bottom: 32px;
+        .skeleton-title {
+          height: 0.7em;
           border-radius: 8px;
         }
 
-        .task-skeleton-field {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          margin-bottom: 20px;
-        }
-
-        .task-skeleton-label {
-          height: 12px;
-        }
-
-        .task-skeleton-value {
-          height: 18px;
-        }
-
-        .task-skeleton-pill {
+        .skeleton-pill {
           height: 22px;
           border-radius: 999px;
+          background: color-mix(in srgb, currentColor 14%, transparent);
         }
 
-        .task-skeleton-sr {
+        .skeleton-sr {
           position: absolute;
           width: 1px;
           height: 1px;
@@ -70,50 +48,69 @@ export default function Loading() {
           white-space: nowrap;
         }
 
-        @keyframes task-skeleton-shimmer {
-          from {
-            background-position: 100% 0;
+        @keyframes skeleton-pulse {
+          0%,
+          100% {
+            opacity: 1;
           }
-          to {
-            background-position: -100% 0;
+          50% {
+            opacity: 0.45;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .task-skeleton-bar {
+          .skeleton-bar {
             animation: none;
-            background: var(--border);
           }
         }
       `}</style>
 
       <div className="container" role="status">
-        <span className="task-skeleton-sr">Loading task…</span>
+        <span className="skeleton-sr">Loading task…</span>
 
         <div aria-hidden="true">
-          <div className="task-skeleton-bar task-skeleton-back" />
-          <div className="task-skeleton-bar task-skeleton-title" />
+          {/* "← All tasks" link */}
+          <p>
+            <span className="skeleton-bar" style={{ width: "5.5em" }} />
+          </p>
 
-          {fields.map((field, index) => (
-            <div key={index} className="task-skeleton-field">
-              <div
-                className="task-skeleton-bar task-skeleton-label"
-                style={{
-                  width: field.labelWidth,
-                  animationDelay: `${index * 120}ms`,
-                }}
+          <article>
+            <h1 className={styles.heading}>
+              <span
+                className="skeleton-bar skeleton-title"
+                style={{ width: "min(14em, 85%)" }}
               />
-              <div
-                className={`task-skeleton-bar ${
-                  field.isPill ? "task-skeleton-pill" : "task-skeleton-value"
-                }`}
-                style={{
-                  width: field.valueWidth,
-                  animationDelay: `${index * 120 + 60}ms`,
-                }}
-              />
-            </div>
-          ))}
+            </h1>
+
+            <dl>
+              {fields.map((field, index) => (
+                <div key={index}>
+                  <dt>
+                    <span
+                      className="skeleton-bar"
+                      style={{
+                        width: field.labelWidth,
+                        animationDelay: `${index * 150}ms`,
+                      }}
+                    />
+                  </dt>
+                  <dd>
+                    <span
+                      className={
+                        field.value.pill
+                          ? "skeleton-bar skeleton-pill"
+                          : "skeleton-bar"
+                      }
+                      style={{
+                        width: field.value.width,
+                        animationDelay: `${index * 150 + 75}ms`,
+                      }}
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </article>
         </div>
       </div>
     </main>
