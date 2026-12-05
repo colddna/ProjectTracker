@@ -41,35 +41,49 @@ interface TaskRowProps {
   onReorder?: (draggedId: number, targetId: number) => void;
 }
 
+// "title": quick title-only edit from a double-click (saves on blur).
+// "all":   Edit button, editing title, priority, and assignee together.
+type EditMode = "title" | "all" | null;
+
 function TaskRow({
   task,
   onTaskUpdated,
   onTaskDeleted,
   onReorder,
 }: TaskRowProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState(task.title);
+  const [editMode, setEditMode] = useState<EditMode>(null);
+  const [draftTitle, setDraftTitle] = useState(task.title);
+  const [draftPriority, setDraftPriority] = useState<Task["priority"]>(
+    task.priority,
+  );
+  const [draftAssignee, setDraftAssignee] = useState(task.assignee);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const inputId = useId();
+  const isEditing = editMode !== null;
+
+  const titleId = useId();
+  const priorityId = useId();
+  const assigneeId = useId();
   const errorId = useId();
 
   // Set when we close the editor on purpose (Escape, Cancel, or after a
   // save), so the input's blur on the way out doesn't trigger a second save.
   const isClosingRef = useRef(false);
 
-  function startEditing() {
+  function startEditing(mode: "title" | "all") {
     isClosingRef.current = false;
-    setDraft(task.title);
+    setDraftTitle(task.title);
+    setDraftPriority(task.priority);
+    setDraftAssignee(task.assignee);
     setError(null);
-    setIsEditing(true);
+    setEditMode(mode);
   }
 
   function closeEditor() {
     isClosingRef.current = true;
-    setIsEditing(false);
+    setEditMode(null);
     setError(null);
   }
 
@@ -104,19 +118,34 @@ function TaskRow({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void saveTitle();
+    void saveChanges();
   }
 
-  // Shared by Enter (form submit), the Save button, and blur.
-  async function saveTitle() {
+  // Shared by Enter (form submit), the Save button, and title blur.
+  async function saveChanges() {
     if (isSaving) return;
 
-    const newTitle = draft.trim();
+    const newTitle = draftTitle.trim();
+    const newAssignee = draftAssignee.trim();
+
     if (!newTitle) {
       setError("Title can't be empty.");
       return;
     }
-    if (newTitle === task.title) {
+    if (editMode === "all" && !newAssignee) {
+      setError("Assignee can't be empty.");
+      return;
+    }
+
+    // Send only the fields that actually changed.
+    const updates: Partial<Omit<Task, "id">> = {};
+    if (newTitle !== task.title) updates.title = newTitle;
+    if (editMode === "all") {
+      if (draftPriority !== task.priority) updates.priority = draftPriority;
+      if (newAssignee !== task.assignee) updates.assignee = newAssignee;
+    }
+
+    if (Object.keys(updates).length === 0) {
       closeEditor();
       return;
     }
@@ -128,7 +157,7 @@ function TaskRow({
       const res = await fetch(`/api/tasks/${task.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: newTitle }),
+        body: JSON.stringify(updates),
       });
 
       if (!res.ok) {
@@ -149,6 +178,10 @@ function TaskRow({
     } finally {
       setIsSaving(false);
     }
+  }
+
+  function clearError() {
+    if (error) setError(null);
   }
 
   return (
@@ -177,29 +210,78 @@ function TaskRow({
       <span className={styles.srOnly}>{statusLabels[task.status]}: </span>
 
       {isEditing ? (
-        <form className={styles.editForm} onSubmit={handleSubmit} noValidate>
-          <label htmlFor={inputId} className={styles.srOnly}>
+        <form
+          className={styles.editForm}
+          onSubmit={handleSubmit}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") closeEditor();
+          }}
+          noValidate
+        >
+          <label htmlFor={titleId} className={styles.srOnly}>
             Task title
           </label>
           <input
-            id={inputId}
+            id={titleId}
             type="text"
             className={styles.editInput}
-            value={draft}
+            value={draftTitle}
             onChange={(event) => {
-              setDraft(event.target.value);
-              if (error) setError(null);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") closeEditor();
+              setDraftTitle(event.target.value);
+              clearError();
             }}
             onBlur={() => {
-              if (!isClosingRef.current) void saveTitle();
+              // Blur-to-save only for the quick title edit; in the full
+              // editor, moving to the next field must not save.
+              if (editMode === "title" && !isClosingRef.current) {
+                void saveChanges();
+              }
             }}
             autoFocus
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
           />
+
+          {editMode === "all" && (
+            <>
+              <label htmlFor={priorityId} className={styles.srOnly}>
+                Priority
+              </label>
+              <select
+                id={priorityId}
+                className={styles.editSelect}
+                value={draftPriority}
+                onChange={(event) => {
+                  setDraftPriority(
+                    Number(event.target.value) as Task["priority"],
+                  );
+                  clearError();
+                }}
+              >
+                {([1, 2, 3] as const).map((level) => (
+                  <option key={level} value={level}>
+                    P{level} · {priorityLabels[level]}
+                  </option>
+                ))}
+              </select>
+
+              <label htmlFor={assigneeId} className={styles.srOnly}>
+                Assignee
+              </label>
+              <input
+                id={assigneeId}
+                type="text"
+                className={styles.editAssignee}
+                value={draftAssignee}
+                placeholder="Assignee"
+                onChange={(event) => {
+                  setDraftAssignee(event.target.value);
+                  clearError();
+                }}
+              />
+            </>
+          )}
+
           <button
             type="submit"
             className={styles.saveButton}
@@ -227,17 +309,22 @@ function TaskRow({
       ) : (
         <span
           className={styles.title}
-          onDoubleClick={startEditing}
+          onDoubleClick={() => startEditing("title")}
           title="Double-click to edit"
         >
           {task.title}
         </span>
       )}
 
-      <span className={styles.priority}>
-        P{task.priority} · {priorityLabels[task.priority]}
-      </span>
-      <span className={styles.assignee}>{task.assignee}</span>
+      {/* In the full editor these are edited above, so hide the read-only copies. */}
+      {editMode !== "all" && (
+        <>
+          <span className={styles.priority}>
+            P{task.priority} · {priorityLabels[task.priority]}
+          </span>
+          <span className={styles.assignee}>{task.assignee}</span>
+        </>
+      )}
 
       {!isEditing && (
         <>
@@ -252,7 +339,7 @@ function TaskRow({
           <button
             type="button"
             className={styles.secondaryButton}
-            onClick={startEditing}
+            onClick={() => startEditing("all")}
             disabled={isDeleting}
             aria-label={`Edit “${task.title}”`}
           >
