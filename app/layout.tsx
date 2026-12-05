@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Suspense } from "react";
-import SiteNav, { SiteNavFallback } from "@/components/SiteNav";
+import Link from "next/link";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,9 +31,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="brand">Project Tracker</span>
               <span className="tagline">keeping you on track.</span>
             </div>
-            <Suspense fallback={<SiteNavFallback />}>
-              <SiteNav />
-            </Suspense>
+            <nav aria-label="Main">
+              <ul className="nav-list">
+                <li>
+                  <Link href="/" className="nav-link">
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/tasks" className="nav-link">
+                    Tasks
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about" className="nav-link">
+                    About
+                  </Link>
+                </li>
+              </ul>
+            </nav>
           </div>
         </header>
 
