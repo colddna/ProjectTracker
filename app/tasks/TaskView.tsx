@@ -228,6 +228,15 @@ export default function TaskView({ tasks }: TaskViewProps) {
             />
           </div>
 
+          {/* Dragging only works in List view with Manual sort; say so. */}
+          {view === "list" && visibleTasks.length > 1 && (
+            <p className={styles.hint}>
+              {sort === "manual"
+                ? "Drag a task onto another to reorder."
+                : "Tip: choose Manual sort to drag tasks into your own order."}
+            </p>
+          )}
+
           {visibleTasks.length === 0 ? (
             <p className={styles.status}>No tasks match this filter.</p>
           ) : view === "list" ? (

@@ -119,6 +119,7 @@
 }
 
 .emptyButton {
+  display: inline-block; /* also used on a <Link> (an inline <a>) */
   padding: 10px 18px;
   font: inherit;
   font-weight: 600;
@@ -137,4 +138,11 @@
 .emptyButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Small hint under the controls (e.g. how to drag-reorder). */
+.hint {
+  margin: -12px 0 16px;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
