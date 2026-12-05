@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import { Suspense } from "react";
+import Nav, { NavFallback } from "@/components/Nav";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,25 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="brand">Project Tracker</span>
               <span className="tagline">keeping you on track.</span>
             </div>
-            <nav aria-label="Main">
-              <ul className="nav-list">
-                <li>
-                  <Link href="/" className="nav-link">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/tasks" className="nav-link">
-                    Tasks
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="nav-link">
-                    About
-                  </Link>
-                </li>
-              </ul>
-            </nav>
+            {/* Nav is the only client component here; the layout stays a
+                server component. Suspense is required because Nav reads the
+                URL with usePathname (Cache Components). */}
+            <Suspense fallback={<NavFallback />}>
+              <Nav />
+            </Suspense>
           </div>
         </header>
 
