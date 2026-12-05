@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 interface Task {
@@ -60,9 +61,9 @@ export default function Home() {
             See what your team is working on this week, who owns it, and
             what needs attention next.
           </p>
-          <button type="button" className="btn-primary">
+          <Link href="/tasks" className="btn-primary">
             Add a task
-          </button>
+          </Link>
         </div>
       </section>
 
