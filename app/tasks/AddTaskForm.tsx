@@ -1,14 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type Ref } from "react";
 import type { Task } from "./shared";
 import styles from "./AddTaskForm.module.css";
 
 interface AddTaskFormProps {
   onTaskAdded: (task: Task) => void;
+  // Optional: lets a parent focus the title input (e.g. from an empty state).
+  inputRef?: Ref<HTMLInputElement>;
 }
 
-export default function AddTaskForm({ onTaskAdded }: AddTaskFormProps) {
+export default function AddTaskForm({
+  onTaskAdded,
+  inputRef,
+}: AddTaskFormProps) {
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,6 +67,7 @@ export default function AddTaskForm({ onTaskAdded }: AddTaskFormProps) {
       </label>
       <div className={styles.row}>
         <input
+          ref={inputRef}
           id={inputId}
           type="text"
           className={styles.input}

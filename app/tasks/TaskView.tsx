@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AddTaskForm from "./AddTaskForm";
 import { statusLabels, statusOrder, type Task } from "./shared";
 import TaskBoard from "./TaskBoard";
@@ -96,7 +96,9 @@ function ToggleGroup<T extends string>({
               key={option.value}
               type="button"
               className={
-                isActive ? `${styles.toggle} ${styles.toggleActive}` : styles.toggle
+                isActive
+                  ? `${styles.toggle} ${styles.toggleActive}`
+                  : styles.toggle
               }
               aria-pressed={isActive}
               onClick={() => onChange(option.value)}
@@ -124,6 +126,9 @@ export default function TaskView({ tasks }: TaskViewProps) {
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<SortKey>("priority");
   const [view, setView] = useState<ViewMode>("list");
+
+  // Lets the empty state's "Add a task" button put the cursor in the form.
+  const addTaskInputRef = useRef<HTMLInputElement>(null);
 
   // 1) On mount: seed state from localStorage, if anything is saved there.
   // localStorage only exists in the browser, so it can't be read during the
@@ -181,40 +186,61 @@ export default function TaskView({ tasks }: TaskViewProps) {
 
   return (
     <>
-      <AddTaskForm onTaskAdded={handleTaskAdded} />
+      <AddTaskForm onTaskAdded={handleTaskAdded} inputRef={addTaskInputRef} />
 
-      <div className={styles.controls}>
-        <ToggleGroup
-          label="Filter"
-          options={filterOptions}
-          value={filter}
-          onChange={setFilter}
-        />
-        <ToggleGroup
-          label="Sort by"
-          options={sortOptions}
-          value={sort}
-          onChange={setSort}
-        />
-        <ToggleGroup
-          label="View"
-          options={viewOptions}
-          value={view}
-          onChange={setView}
-        />
-      </div>
-
-      {visibleTasks.length === 0 ? (
-        <p className={styles.status}>No tasks match this filter.</p>
-      ) : view === "list" ? (
-        <TaskList
-          tasks={visibleTasks}
-          onTaskUpdated={handleTaskUpdated}
-          onTaskDeleted={handleTaskDeleted}
-          onReorder={sort === "manual" ? handleReorder : undefined}
-        />
+      {taskList.length === 0 ? (
+        // No tasks at all (different from "no tasks match this filter").
+        <div className={styles.emptyState}>
+          <div className={styles.emptyCard}>
+            <h2 className={styles.emptyHeading}>No tasks yet</h2>
+            <p className={styles.emptyText}>
+              Add your first task to start tracking your team&rsquo;s work.
+            </p>
+            <button
+              type="button"
+              className={styles.emptyButton}
+              onClick={() => addTaskInputRef.current?.focus()}
+            >
+              Add a task
+            </button>
+          </div>
+        </div>
       ) : (
-        <TaskBoard tasks={visibleTasks} />
+        <>
+          <div className={styles.controls}>
+            <ToggleGroup
+              label="Filter"
+              options={filterOptions}
+              value={filter}
+              onChange={setFilter}
+            />
+            <ToggleGroup
+              label="Sort by"
+              options={sortOptions}
+              value={sort}
+              onChange={setSort}
+            />
+            <ToggleGroup
+              label="View"
+              options={viewOptions}
+              value={view}
+              onChange={setView}
+            />
+          </div>
+
+          {visibleTasks.length === 0 ? (
+            <p className={styles.status}>No tasks match this filter.</p>
+          ) : view === "list" ? (
+            <TaskList
+              tasks={visibleTasks}
+              onTaskUpdated={handleTaskUpdated}
+              onTaskDeleted={handleTaskDeleted}
+              onReorder={sort === "manual" ? handleReorder : undefined}
+            />
+          ) : (
+            <TaskBoard tasks={visibleTasks} />
+          )}
+        </>
       )}
     </>
   );
